@@ -1,0 +1,66 @@
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { GraduationCap } from "lucide-react";
+
+export default function Education({ isDark, items = [] }) {
+  return (
+    <section
+      id="education"
+      className="min-h-screen flex items-center px-4 py-20"
+    >
+      <div className="max-w-6xl mx-auto w-full">
+        <h2 className="text-5xl font-bold mb-12 text-center">
+          <GraduationCap className="inline-block mr-4" />
+          Education
+        </h2>
+
+        <div className="grid md:grid-cols-2 gap-6">
+          {items.map((edu, idx) => (
+            <Card
+              key={idx}
+              className={`${
+                isDark
+                  ? "bg-gray-900 border-gray-800"
+                  : "bg-gray-100 border-gray-300"
+              } backdrop-blur-sm bg-opacity-50 transform hover:scale-105 transition-all duration-300 hover:shadow-2xl relative overflow-hidden`}
+            >
+              <div
+                className={`absolute inset-0 border-2 ${
+                  isDark ? "border-white/10" : "border-black/10"
+                } rounded-lg pointer-events-none`}
+              />
+              <div
+                className={`absolute -inset-1 ${
+                  isDark ? "bg-white" : "bg-black"
+                } opacity-0 hover:opacity-10 blur-xl transition-opacity`}
+              />
+              <CardHeader>
+                <CardTitle className="text-2xl">{edu.degree}</CardTitle>
+                <CardDescription
+                  className={`text-lg ${
+                    isDark ? "text-gray-400" : "text-gray-600"
+                  }`}
+                >
+                  {edu.institution}
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <p className={isDark ? "text-gray-300" : "text-gray-700"}>
+                  Year: {edu.year}
+                </p>
+                <p className={isDark ? "text-gray-300" : "text-gray-700"}>
+                  GPA: {edu.gpa}
+                </p>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
