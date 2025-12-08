@@ -509,9 +509,6 @@ const Iceberg3D = ({ isDark = false }) => {
       </div>
 
       <div className="absolute bottom-8 right-8 text-white text-right">
-        <p className="text-lg drop-shadow-md mb-2">
-          90% hidden beneath the surface
-        </p>
         <p className="text-sm opacity-75">
           {isDark ? "🌙 Night Mode" : "☀️ Day Mode"}
         </p>
