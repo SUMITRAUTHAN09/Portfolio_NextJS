@@ -17,14 +17,17 @@ const Iceberg3D = ({ isDark = false }) => {
     scene.background = new THREE.Color(bgColor);
     scene.fog = new THREE.Fog(bgColor, 30, 80);
 
-    // Camera
-    const camera = new THREE.PerspectiveCamera(75, width / height, 0.1, 1000);
-    camera.position.set(0, 3, 20);
+    // Camera with responsive FOV
+    const fov = width < 768 ? 85 : 75;
+    const camera = new THREE.PerspectiveCamera(fov, width / height, 0.1, 1000);
+    const cameraDistance = width < 768 ? 25 : 20;
+    camera.position.set(0, 3, cameraDistance);
     camera.lookAt(0, 0, 0);
 
     // Renderer
     const renderer = new THREE.WebGLRenderer({ antialias: true });
     renderer.setSize(width, height);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     container.appendChild(renderer.domElement);
 
     // Lighting
@@ -79,9 +82,9 @@ const Iceberg3D = ({ isDark = false }) => {
     const createLanguageBanner = (text) => {
       const group = new THREE.Group();
 
-      // Banner background (rectangle) - larger and more visible
-      const bannerWidth = text.length * 0.5 + 1.5;
-      const bannerHeight = 1.2;
+      const scaleFactor = width < 768 ? 0.7 : 1;
+      const bannerWidth = (text.length * 0.5 + 1.5) * scaleFactor;
+      const bannerHeight = 1.2 * scaleFactor;
       const bannerGeometry = new THREE.PlaneGeometry(bannerWidth, bannerHeight);
       const bannerMaterial = new THREE.MeshPhongMaterial({
         color: isDark ? 0xe74c3c : 0xffffff,
@@ -93,7 +96,6 @@ const Iceberg3D = ({ isDark = false }) => {
       const banner = new THREE.Mesh(bannerGeometry, bannerMaterial);
       group.add(banner);
 
-      // Border for the banner
       const borderGeometry = new THREE.EdgesGeometry(bannerGeometry);
       const borderMaterial = new THREE.LineBasicMaterial({
         color: isDark ? 0xffffff : 0x2c3e50,
@@ -102,10 +104,9 @@ const Iceberg3D = ({ isDark = false }) => {
       const border = new THREE.LineSegments(borderGeometry, borderMaterial);
       group.add(border);
 
-      // Roof (triangular top) - larger
       const roofShape = new THREE.Shape();
       roofShape.moveTo(-bannerWidth / 2, bannerHeight / 2);
-      roofShape.lineTo(0, bannerHeight / 2 + 0.5);
+      roofShape.lineTo(0, bannerHeight / 2 + 0.5 * scaleFactor);
       roofShape.lineTo(bannerWidth / 2, bannerHeight / 2);
       roofShape.lineTo(-bannerWidth / 2, bannerHeight / 2);
 
@@ -119,7 +120,6 @@ const Iceberg3D = ({ isDark = false }) => {
       const roof = new THREE.Mesh(roofGeometry, roofMaterial);
       group.add(roof);
 
-      // Create text texture with better visibility
       const canvas = document.createElement("canvas");
       canvas.width = 1024;
       canvas.height = 256;
@@ -130,7 +130,6 @@ const Iceberg3D = ({ isDark = false }) => {
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
 
-      // Add text shadow for better visibility
       ctx.shadowColor = isDark
         ? "rgba(0, 0, 0, 0.8)"
         : "rgba(255, 255, 255, 0.8)";
@@ -151,24 +150,15 @@ const Iceberg3D = ({ isDark = false }) => {
       textSprite.position.z = 0.1;
       group.add(textSprite);
 
-      // Store materials for theme updates
-      group.userData.bannerMaterial = bannerMaterial;
-      group.userData.roofMaterial = roofMaterial;
-      group.userData.borderMaterial = borderMaterial;
-      group.userData.textCanvas = canvas;
-      group.userData.textTexture = texture;
-      group.userData.textSprite = textSprite;
-      group.userData.languageName = text;
-
       return group;
     };
 
     // Clouds with language banners
     const clouds = [];
-    for (let i = 0; i < 15; i++) {
+    const numClouds = width < 768 ? 10 : 15;
+    for (let i = 0; i < numClouds; i++) {
       const cloudGroup = new THREE.Group();
 
-      // Create cloud mesh - matching original style
       const cloudGeometry = new THREE.SphereGeometry(
         2 + Math.random() * 2,
         10,
@@ -183,10 +173,9 @@ const Iceberg3D = ({ isDark = false }) => {
       const cloud = new THREE.Mesh(cloudGeometry, cloudMaterial);
       cloudGroup.add(cloud);
 
-      // Add language banner hanging below cloud
-      const languageName = languages[i];
+      const languageName = languages[i % languages.length];
       const banner = createLanguageBanner(languageName);
-      banner.position.y = -5; // Hanging below the cloud
+      banner.position.y = -5;
       cloudGroup.add(banner);
 
       cloudGroup.position.set(
@@ -201,14 +190,14 @@ const Iceberg3D = ({ isDark = false }) => {
       );
       cloudGroup.userData.speed = 0.01 + Math.random() * 0.02;
       cloudGroup.userData.bobOffset = Math.random() * Math.PI * 2;
-      cloudGroup.userData.banner = banner; // Store reference to banner
       clouds.push(cloudGroup);
       scene.add(cloudGroup);
     }
 
     // Birds
     const birds = [];
-    for (let i = 0; i < 8; i++) {
+    const numBirds = width < 768 ? 5 : 8;
+    for (let i = 0; i < numBirds; i++) {
       const birdShape = new THREE.Shape();
       birdShape.moveTo(0, 0);
       birdShape.lineTo(-0.3, 0.15);
@@ -236,7 +225,13 @@ const Iceberg3D = ({ isDark = false }) => {
     }
 
     // Water plane with wave geometry
-    const waterGeometry = new THREE.PlaneGeometry(100, 100, 50, 50);
+    const waterSegments = width < 768 ? 30 : 50;
+    const waterGeometry = new THREE.PlaneGeometry(
+      100,
+      100,
+      waterSegments,
+      waterSegments
+    );
     const waterMaterial = new THREE.MeshStandardMaterial({
       color: isDark ? 0x5599bb : 0x70c5e0,
       transparent: true,
@@ -251,7 +246,7 @@ const Iceberg3D = ({ isDark = false }) => {
     water.receiveShadow = true;
     scene.add(water);
 
-    // Water level line - visible indicator at water surface
+    // Water level line
     const waterLineGeometry = new THREE.TorusGeometry(5, 0.08, 16, 100);
     const waterLineMaterial = new THREE.MeshPhongMaterial({
       color: isDark ? 0x4488bb : 0x5599cc,
@@ -271,7 +266,6 @@ const Iceberg3D = ({ isDark = false }) => {
     const topSegments = 10;
     const peaks = [];
 
-    // Create multiple peaks for mountain look
     for (let i = 0; i < topSegments; i++) {
       const angle = (i / topSegments) * Math.PI * 2;
       const radius = 2.5 + (Math.random() - 0.5) * 1;
@@ -283,17 +277,14 @@ const Iceberg3D = ({ isDark = false }) => {
       });
     }
 
-    // Create mountain faces
     for (let i = 0; i < peaks.length; i++) {
       const curr = peaks[i];
       const next = peaks[(i + 1) % peaks.length];
 
-      // Triangle to center base
       topVertices.push(0, -0.5, 0);
       topVertices.push(curr.x, -0.5, curr.z);
       topVertices.push(next.x, -0.5, next.z);
 
-      // Triangle to peak
       topVertices.push(curr.x, -0.5, curr.z);
       topVertices.push(curr.x * 0.3, curr.y, curr.z * 0.3);
       topVertices.push(next.x, -0.5, next.z);
@@ -319,7 +310,7 @@ const Iceberg3D = ({ isDark = false }) => {
     icebergTop.position.y = 0.5;
     scene.add(icebergTop);
 
-    // Create extremely sharp, jagged iceberg bottom
+    // Create iceberg bottom
     const bottomGeometry = new THREE.BufferGeometry();
     const bottomVertices = [];
     const bottomSegments = 16;
@@ -334,12 +325,10 @@ const Iceberg3D = ({ isDark = false }) => {
         const angle1 = (i / bottomSegments) * Math.PI * 2;
         const angle2 = ((i + 1) / bottomSegments) * Math.PI * 2;
 
-        // Extreme variance for very sharp spikes
         const variance = 0.4 + (layer / layers) * 2.5;
         const r1 = layerRadius + (Math.random() - 0.5) * variance;
         const r2 = layerRadius + (Math.random() - 0.5) * variance;
 
-        // Add random spikes jutting out
         const spike1 = layer > 3 ? (Math.random() - 0.3) * 1.5 : 0;
         const spike2 = layer > 3 ? (Math.random() - 0.3) * 1.5 : 0;
 
@@ -371,7 +360,6 @@ const Iceberg3D = ({ isDark = false }) => {
           bottomVertices.push(x4, nextLayerY, z4);
           bottomVertices.push(x3, nextLayerY, z3);
         } else {
-          // Multiple sharp points at bottom
           const finalX = (Math.random() - 0.5) * 0.3;
           const finalZ = (Math.random() - 0.5) * 0.3;
           bottomVertices.push(x1, layerY, z1);
@@ -409,7 +397,17 @@ const Iceberg3D = ({ isDark = false }) => {
       mouseY = -(event.clientY / height) * 2 + 1;
     };
 
+    const onTouchMove = (event) => {
+      if (event.touches.length > 0) {
+        const touchX = event.touches[0].clientX;
+        const touchY = event.touches[0].clientY;
+        mouseX = (touchX / width) * 2 - 1;
+        mouseY = -(touchY / height) * 2 + 1;
+      }
+    };
+
     container.addEventListener("mousemove", onMouseMove);
+    container.addEventListener("touchmove", onTouchMove, { passive: true });
 
     const animate = () => {
       requestAnimationFrame(animate);
@@ -425,7 +423,6 @@ const Iceberg3D = ({ isDark = false }) => {
       camera.position.y += (mouseY * 0.5 + 3 - camera.position.y) * 0.01;
       camera.lookAt(0, 0, 0);
 
-      // Animate water waves with dynamic opacity
       water.material.opacity = 0.35 + Math.sin(time * 0.4) * 0.05;
 
       const positions = waterGeometry.attributes.position;
@@ -439,7 +436,6 @@ const Iceberg3D = ({ isDark = false }) => {
       }
       positions.needsUpdate = true;
 
-      // Animate water level line
       waterLine.position.y = Math.sin(time * 1.5) * 0.1;
       waterLine.scale.set(
         1 + Math.sin(time) * 0.02,
@@ -447,7 +443,6 @@ const Iceberg3D = ({ isDark = false }) => {
         1
       );
 
-      // Animate clouds with gentle bobbing
       clouds.forEach((cloudGroup) => {
         cloudGroup.position.x += cloudGroup.userData.speed;
         cloudGroup.position.y +=
@@ -455,7 +450,6 @@ const Iceberg3D = ({ isDark = false }) => {
         if (cloudGroup.position.x > 40) cloudGroup.position.x = -40;
       });
 
-      // Animate birds
       birds.forEach((bird) => {
         bird.position.x += bird.userData.speed;
         bird.position.y += Math.sin(time * 2 + bird.userData.offset) * 0.02;
@@ -471,9 +465,15 @@ const Iceberg3D = ({ isDark = false }) => {
     const handleResize = () => {
       const newWidth = container.clientWidth;
       const newHeight = container.clientHeight;
+      const newFov = newWidth < 768 ? 85 : 75;
+      const newDistance = newWidth < 768 ? 25 : 20;
+
+      camera.fov = newFov;
       camera.aspect = newWidth / newHeight;
+      camera.position.z = newDistance;
       camera.updateProjectionMatrix();
       renderer.setSize(newWidth, newHeight);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     };
 
     window.addEventListener("resize", handleResize);
@@ -482,6 +482,7 @@ const Iceberg3D = ({ isDark = false }) => {
     return () => {
       window.removeEventListener("resize", handleResize);
       container.removeEventListener("mousemove", onMouseMove);
+      container.removeEventListener("touchmove", onTouchMove);
       container.removeChild(renderer.domElement);
       renderer.dispose();
     };
@@ -489,6 +490,43 @@ const Iceberg3D = ({ isDark = false }) => {
 
   return (
     <div
+      className="w-full relative overflow-hidden"
+      style={{
+        height: "150vh",
+        minHeight: "600px",
+        background: isDark
+          ? "linear-gradient(to bottom, #0a0e1a, #1a2540, #0a1a30)"
+          : "linear-gradient(to bottom, #87ceeb, #4a9fd8, #0a3d62)",
+      }}
+    >
+      <div ref={mountRef} className="w-full h-full" />
+
+      <div className="absolute inset-0 z-10 w-full flex flex-col items-center pt-[180px] pb-[120px] overflow-y-auto">
+        {/* Hero - 30px lower */}
+        <div className="mb-8 relative ">
+          <Hero isDark={isDark} />
+        </div>
+
+        {/* About - 10px higher */}
+        <div className="relative ">
+          <About isDark={isDark} />
+        </div>
+      </div>
+
+      {/* Mode Indicator */}
+      <div className="absolute bottom-4 right-4 sm:bottom-8 sm:right-8 text-white text-right">
+        <p className="text-xs sm:text-sm opacity-75">
+          {isDark ? "🌙 Night Mode" : "☀️ Day Mode"}
+        </p>
+      </div>
+    </div>
+  );
+};
+
+export default Iceberg3D;
+
+{
+  /* <div
       className="w-full relative"
       style={{
         height: "150vh",
@@ -513,40 +551,5 @@ const Iceberg3D = ({ isDark = false }) => {
           {isDark ? "🌙 Night Mode" : "☀️ Day Mode"}
         </p>
       </div>
-    </div>
-  );
-};
-
-export default Iceberg3D;
-{
-  /* <div className="absolute top-8 left-120 text-white">
-        <Hero
-          isDark={isDark}
-          onContactClick={() =>
-            document
-              .getElementById("contact")
-              ?.scrollIntoView({ behavior: "smooth" })
-          }
-          onProjectsClick={() =>
-            document
-              .getElementById("projects")
-              ?.scrollIntoView({ behavior: "smooth" })
-          }
-        />
-      </div>
-
-      <div className="absolute top-240 left-1/2 transform -translate-x-1/2 -translate-y-1/2 text-center">
-        <h2 className="text-6xl font-bold text-white drop-shadow-2xl opacity-90">
-          <About isDark={isDark} />
-        </h2>
-      </div>
-
-      <div className="absolute bottom-8 right-8 text-white text-right">
-        <p className="text-lg drop-shadow-md mb-2">
-          90% hidden beneath the surface
-        </p>
-        <p className="text-sm opacity-75">
-          {isDark ? "🌙 Night Mode" : "☀️ Day Mode"}
-        </p>
-      </div>*/
+    </div>*/
 }
