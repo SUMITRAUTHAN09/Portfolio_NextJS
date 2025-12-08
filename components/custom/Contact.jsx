@@ -1,150 +1,152 @@
-import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import { Mail, MessageSquare, Send, User } from "lucide-react";
+"use client";
+import emailjs from "@emailjs/browser";
 import { useState } from "react";
-import BackgroundEffect8 from "./Effect8";
+import Alert from "../custom/Alert";
 
-export default function Contact({ isDark }) {
+const Contact = () => {
   const [formData, setFormData] = useState({
     name: "",
     email: "",
     message: "",
   });
+  const [isLoading, setIsLoading] = useState(false);
+  const [showAlert, setShowAlert] = useState(false);
+  const [alertType, setAlertType] = useState("success");
+  const [alertMessage, setAlertMessage] = useState("");
 
-  const handleSubmit = (e) => {
+  const handleChange = (e) => {
+    setFormData({ ...formData, [e.target.name]: e.target.value });
+  };
+
+  const showAlertMessage = (type, message) => {
+    setAlertType(type);
+    setAlertMessage(message);
+    setShowAlert(true);
+    setTimeout(() => setShowAlert(false), 5000);
+  };
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    const mailtoLink = `mailto:john.doe@email.com?subject=Contact from ${encodeURIComponent(
-      formData.name
-    )}&body=Name: ${encodeURIComponent(
-      formData.name
-    )}%0D%0AEmail: ${encodeURIComponent(
-      formData.email
-    )}%0D%0A%0D%0AMessage:%0D%0A${encodeURIComponent(formData.message)}`;
-    window.location.href = mailtoLink;
-    setFormData({ name: "", email: "", message: "" });
+    setIsLoading(true);
+
+    try {
+      await emailjs.send(
+        "service_w5ahx1e",
+        "template_x196v6p",
+        {
+          from_name: formData.name,
+          to_name: "Sumit Rauthan",
+          from_email: formData.email,
+          to_email: "sumitrauthan413@gmail.com",
+          message: formData.message,
+        },
+        "g1qgcHnEZo8u-Ns-U"
+      );
+
+      setIsLoading(false);
+      setFormData({ name: "", email: "", message: "" });
+      showAlertMessage("success", "Your message has been sent!");
+    } catch (error) {
+      setIsLoading(false);
+      showAlertMessage("danger", "Something went wrong!");
+    }
   };
 
   return (
-    <section id="contact" className="min-h-screen flex items-center px-4 py-20">
-      <div className="max-w-4xl mx-auto w-full">
-        <h2 className="text-5xl font-bold mb-12 text-center">
-          <Mail className="inline-block mr-4" />
-          Get In Touch
-        </h2>
+    <section className="relative py-20 flex items-center justify-center hover:scale-110">
+      {showAlert && <Alert type={alertType} text={alertMessage} />}
 
-        <Card
-          className={`${
-            isDark
-              ? "bg-gray-900 border-gray-800"
-              : "bg-gray-100 border-gray-300"
-          } backdrop-blur-sm bg-opacity-50 relative overflow-hidden`}
-        >
-          <BackgroundEffect8 counts={20} isDark={isDark} />
-          <div
-            className={`absolute inset-0 border-2 ${
-              isDark ? "border-white/10" : "border-black/10"
-            } rounded-lg pointer-events-none`}
-          ></div>
-          <div
-            className={`absolute -inset-1 ${
-              isDark ? "bg-white" : "bg-black"
-            } opacity-0 hover:opacity-10 blur-xl transition-opacity`}
-          ></div>
+      <div className="w-full max-w-lg mx-auto p-8 rounded-2xl shadow-xl bg-neutral-900/60 backdrop-blur-lg border border-white/10 hover:bg-gray-600">
+        {/* Header */}
+        <div className="text-center mb-10">
+          <h2 className="text-4xl font-bold text-white">Let’s Talk</h2>
+          <p className="text-neutral-400 mt-3 leading-relaxed">
+            Whether you’re planning a new project, improving your platform, or
+            building something unique, I'm here to help.
+          </p>
 
-          <CardHeader>
-            <CardTitle className="text-3xl">Contact Me</CardTitle>
-            <CardDescription
-              className={`text-lg ${
-                isDark ? "text-gray-400" : "text-gray-600"
-              }`}
+          <a
+            href="/resume.pdf"
+            target="_blank"
+            className="mt-6 inline-block px-5 py-2.5 rounded-lg bg-gradient-to-r from-lavender to-royal text-black font-semibold hover:opacity-90 transition hover:text-white"
+          >
+            Download My Resume
+          </a>
+        </div>
+
+        {/* Form */}
+        <form onSubmit={handleSubmit} className="space-y-6">
+          {/* Full Name */}
+          <div>
+            <label
+              htmlFor="name"
+              className="text-sm text-neutral-300 font-medium"
             >
-              Send me a message and I'll get back to you as soon as possible!
-            </CardDescription>
-          </CardHeader>
+              Full Name
+            </label>
+            <input
+              id="name"
+              name="name"
+              type="text"
+              placeholder="Full Name... "
+              value={formData.name}
+              onChange={handleChange}
+              className="w-full mt-2 px-4 py-3 rounded-lg bg-neutral-800 border border-neutral-700 text-white placeholder-neutral-500 focus:outline-none focus:ring-2 focus:ring-royal"
+              required
+            />
+          </div>
 
-          <CardContent>
-            <form onSubmit={handleSubmit} className="space-y-6">
-              <div className="space-y-2">
-                <label className="text-sm font-medium flex items-center gap-2">
-                  <User className="w-4 h-4" /> Name
-                </label>
-                <Input
-                  required
-                  type="text"
-                  placeholder="Your Name"
-                  value={formData.name}
-                  onChange={(e) =>
-                    setFormData({ ...formData, name: e.target.value })
-                  }
-                  className={`${
-                    isDark
-                      ? "bg-gray-800 border-gray-700"
-                      : "bg-white border-gray-300"
-                  } text-lg py-6`}
-                />
-              </div>
+          {/* Email */}
+          <div>
+            <label
+              htmlFor="email"
+              className="text-sm text-neutral-300 font-medium"
+            >
+              Email Address
+            </label>
+            <input
+              id="email"
+              name="email"
+              type="email"
+              placeholder="Email..."
+              value={formData.email}
+              onChange={handleChange}
+              className="w-full mt-2 px-4 py-3 rounded-lg bg-neutral-800 border border-neutral-700 text-white placeholder-neutral-500 focus:outline-none focus:ring-2 focus:ring-royal"
+              required
+            />
+          </div>
 
-              <div className="space-y-2">
-                <label className="text-sm font-medium flex items-center gap-2">
-                  <Mail className="w-4 h-4" /> Email
-                </label>
-                <Input
-                  required
-                  type="email"
-                  placeholder="your.email@example.com"
-                  value={formData.email}
-                  onChange={(e) =>
-                    setFormData({ ...formData, email: e.target.value })
-                  }
-                  className={`${
-                    isDark
-                      ? "bg-gray-800 border-gray-700"
-                      : "bg-white border-gray-300"
-                  } text-lg py-6`}
-                />
-              </div>
+          {/* Message */}
+          <div>
+            <label
+              htmlFor="message"
+              className="text-sm text-neutral-300 font-medium"
+            >
+              Message
+            </label>
+            <textarea
+              id="message"
+              name="message"
+              rows="5"
+              placeholder="Share your thoughts..."
+              value={formData.message}
+              onChange={handleChange}
+              className="w-full mt-2 px-4 py-3 rounded-lg bg-neutral-800 border border-neutral-700 text-white placeholder-neutral-500 focus:outline-none focus:ring-2 focus:ring-royal"
+              required
+            ></textarea>
+          </div>
 
-              <div className="space-y-2">
-                <label className="text-sm font-medium flex items-center gap-2">
-                  <MessageSquare className="w-4 h-4" /> Message
-                </label>
-                <Textarea
-                  required
-                  placeholder="Your message here..."
-                  value={formData.message}
-                  onChange={(e) =>
-                    setFormData({ ...formData, message: e.target.value })
-                  }
-                  className={`${
-                    isDark
-                      ? "bg-gray-800 border-gray-700"
-                      : "bg-white border-gray-300"
-                  } text-lg min-h-[150px]`}
-                />
-              </div>
-
-              <Button
-                type="submit"
-                className={`w-full ${
-                  isDark
-                    ? "bg-white text-black hover:bg-gray-200"
-                    : "bg-black text-white hover:bg-gray-800"
-                } py-6 text-lg transform hover:scale-105 transition-all`}
-              >
-                <Send className="mr-2" /> Send Message
-              </Button>
-            </form>
-          </CardContent>
-        </Card>
+          {/* Submit Button */}
+          <button
+            type="submit"
+            className="w-full py-3 rounded-lg font-semibold text-lg bg-gradient-to-r from-lavender to-royal text-black hover:opacity-90 transition cursor-pointer hover:text-white"
+          >
+            {!isLoading ? "Send Message" : "Sending..."}
+          </button>
+        </form>
       </div>
     </section>
   );
-}
+};
+
+export default Contact;

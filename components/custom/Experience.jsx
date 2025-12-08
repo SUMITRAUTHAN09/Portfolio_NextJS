@@ -13,7 +13,7 @@ export default function Experience({ isDark, items = [] }) {
       id="experience"
       className="min-h-screen flex items-center px-4 py-20"
     >
-      <div className="max-w-6xl mx-auto w-full">
+      <div className="max-w-7xl mx-auto w-full">
         <h2 className="text-5xl font-bold mb-12 text-center">
           <Briefcase className="inline-block mr-4" />
           Experience
@@ -25,8 +25,8 @@ export default function Experience({ isDark, items = [] }) {
               key={idx}
               className={`${
                 isDark
-                  ? "bg-gray-900 border-gray-800"
-                  : "bg-gray-100 border-gray-300"
+                  ? "bg-gray-900 border-gray-800 text-white"
+                  : "bg-gray-100 border-gray-300 text-black"
               } backdrop-blur-sm bg-opacity-50 transform hover:scale-105 transition-all duration-300 hover:shadow-2xl relative overflow-hidden`}
             >
               <div

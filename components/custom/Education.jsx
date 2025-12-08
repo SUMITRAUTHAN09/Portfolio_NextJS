@@ -25,8 +25,8 @@ export default function Education({ isDark, items = [] }) {
               key={idx}
               className={`${
                 isDark
-                  ? "bg-gray-900 border-gray-800"
-                  : "bg-gray-100 border-gray-300"
+                  ? "bg-gray-900 border-gray-800 text-white"
+                  : "bg-gray-100 border-gray-300 text-black"
               } backdrop-blur-sm bg-opacity-50 transform hover:scale-105 transition-all duration-300 hover:shadow-2xl relative overflow-hidden`}
             >
               <div

@@ -1,12 +1,13 @@
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-
 export default function ProjectCard({ project = {}, isDark }) {
   return (
     <Card
       className={`${
-        isDark ? "bg-gray-900 border-gray-800" : "bg-gray-100 border-gray-300"
-      } backdrop-blur-sm bg-opacity-50 transform hover:scale-105 transition-all duration-300 hover:shadow-2xl cursor-pointer relative overflow-hidden group`}
+        isDark
+          ? "bg-gray-900 border-gray-800 text-white"
+          : "bg-gray-100 border-gray-300"
+      } backdrop-blur-sm bg-opacity-50 transform hover:scale-150 hover:z-50 transition-all duration-300 hover:shadow-2xl cursor-pointer relative overflow-visible group`}
     >
       <div
         className={`absolute inset-0 bg-gradient-to-br ${project.gradient} opacity-0 group-hover:opacity-100 transition-opacity duration-500`}
@@ -43,6 +44,14 @@ export default function ProjectCard({ project = {}, isDark }) {
             </Badge>
           ))}
         </div>
+        <a
+          href={project.link}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="text-red-500 underline absolute top-[-60] right-5"
+        >
+          View Project
+        </a>
       </CardContent>
     </Card>
   );

@@ -6,7 +6,7 @@ export default function Skills({ isDark, skills = [] }) {
   const row2 = skills.slice(5, 10);
 
   return (
-    <section id="skills" className="min-h-screen flex items-center px-4 py-20">
+    <section id="skills" className="min-h-screen flex items-center px-2 py-2">
       <div className="max-w-7xl mx-auto w-full">
         <h2 className="text-5xl font-bold mb-12 text-center">
           <Rocket className="inline-block mr-4" />

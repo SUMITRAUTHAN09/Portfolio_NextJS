@@ -87,30 +87,39 @@ export const defaultProjects = [
     tech: ["Next.js", "TypeScript", "NodeJS"],
     desc: "A complete online rental room platform that allows users to easily search, filter, and find suitable rental rooms based on their preferences.",
     gradient: "from-purple-500/20 to-pink-500/20",
+
+    link: "https://rentalrooms.sumitrauthan.site",
   },
   {
     name: "Bike World Web Clone",
     tech: ["React", "JavaScript", "Tailwind CSS"],
     desc: "Developed a responsive Bike World website clone using React, JavaScript, and Tailwind CSS, featuring modular components, modern UI/UX design, and optimized page layouts to deliver a smooth and visually engaging user experience.",
     gradient: "from-blue-500/20 to-cyan-500/20",
+    link: "https://bikeworld.sumitrauthan.site",
   },
   {
     name: "Stopwatch",
     tech: ["JavaScript", "React", "Tailwind CSS"],
     desc: "Built a functional stopwatch application using React and JavaScript, featuring start/stop controls, lap tracking, and precise time management with clean component-based architecture.",
     gradient: "from-green-500/20 to-emerald-500/20",
+
+    link: "https://stopwatch.sumitrauthan.site",
   },
   {
     name: "To Do List",
     tech: ["JavaScript", "React"],
     desc: "Developed an interactive To-Do List application using React and JavaScript, enabling users to add, update, and manage daily tasks with a clean interface and efficient state management.",
     gradient: "from-blue-500/20 to-cyan-500/20",
+
+    link: "https://todolist.sumitrauthan.site",
   },
   {
-    name: "Bat Ball Stump",
+    name: "Cricket",
     tech: ["JavaScript", "React", "Tailwind CSS"],
     desc: "Created an interactive Bat Ball Stump game using React, JavaScript, and Tailwind CSS, inspired by the classic Stone–Paper–Scissor concept. The game includes real-time score updates, smooth UI interactions, and responsive design for an engaging user experience.",
     gradient: "from-purple-500/20 to-pink-500/20",
+
+    link: "https://cricket.sumitrauthan.site",
   },
 ];
 
@@ -126,3 +135,5 @@ export const defaultSkills = [
   "PostgreSQL",
   "GraphQL",
 ];
+
+export const PROJECTLINKS = {};
