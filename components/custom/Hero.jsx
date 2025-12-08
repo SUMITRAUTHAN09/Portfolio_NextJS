@@ -1,10 +1,9 @@
 "use client";
 
-import { Button } from "@/components/ui/button";
-import { Code, Github, Linkedin, Mail } from "lucide-react";
+import { Github, Linkedin, Mail } from "lucide-react";
 import CONSTANT, { NAVIGATION_LINKS } from "../../app/constant";
 
-export default function Hero({ isDark, onContactClick, onProjectsClick }) {
+export default function Hero({ isDark }) {
   return (
     <section
       id="home"
@@ -30,32 +29,6 @@ export default function Hero({ isDark, onContactClick, onProjectsClick }) {
         >
           {CONSTANT.ROLE}
         </p>
-
-        <div className="flex gap-6 justify-center items-center pt-8">
-          <Button
-            onClick={onContactClick}
-            variant="outline"
-            className={`${
-              isDark
-                ? "bg-white text-black hover:bg-gray-200 border-white"
-                : "bg-black text-white hover:bg-gray-800 border-black"
-            } px-8 py-6 text-lg border-2 transform hover:scale-110 transition-all`}
-          >
-            <Mail className="mr-2" /> Contact Me
-          </Button>
-
-          <Button
-            onClick={onProjectsClick}
-            variant="outline"
-            className={`${
-              isDark
-                ? "border-white text-white hover:bg-white hover:text-black"
-                : "border-black text-black hover:bg-black hover:text-white"
-            } px-8 py-6 text-lg transform hover:scale-110 transition-all`}
-          >
-            <Code className="mr-2" /> View Projects
-          </Button>
-        </div>
 
         <div className="flex gap-6 justify-center pt-8">
           <a
